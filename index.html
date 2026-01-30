@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular – Ingeniería de Alimentos</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Roboto:wght@300;400&display=swap');
+
+:root{
+  --bg:#0d0d0f;
+  --card:#1a1a1f;
+  --accent:#8b0000;
+  --accent-soft:#5a0f0f;
+  --text:#e0e0e0;
+  --locked:#333;
+  --approved:#2e7d32;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Roboto', sans-serif;
+}
+
+h1{
+  text-align:center;
+  font-family:'UnifrakturCook', cursive;
+  letter-spacing:2px;
+  color:var(--accent);
+  margin:20px 0;
+}
+
+.container{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.semester{
+  background:#111;
+  border:1px solid var(--accent-soft);
+  border-radius:12px;
+  padding:15px;
+}
+
+.semester h2{
+  text-align:center;
+  color:#c62828;
+  font-size:1.1rem;
+  margin-bottom:10px;
+}
+
+.course{
+  background:var(--card);
+  border:1px solid #333;
+  border-radius:8px;
+  padding:10px;
+  margin-bottom:8px;
+  cursor:pointer;
+  position:relative;
+  transition:0.2s;
+}
+
+.course:hover{
+  transform:scale(1.02);
+}
+
+.course.approved{
+  background:var(--approved);
+  border-color:#66bb6a;
+}
+
+.course.locked{
+  background:var(--locked);
+  cursor:not-allowed;
+  opacity:0.6;
+}
+
+.course small{
+  display:block;
+  font-size:0.75rem;
+  opacity:0.8;
+}
+
+.tooltip{
+  display:none;
+  position:absolute;
+  bottom:110%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#000;
+  color:#fff;
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:0.75rem;
+  white-space:nowrap;
+  border:1px solid var(--accent);
+}
+
+.course.locked:hover .tooltip{
+  display:block;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ingeniería de Alimentos</h1>
+
+<div class="container" id="malla"></div>
+
+<script>
+const courses = [
+  // SEMESTRE I
+  {id:"quimica", name:"Química General + Lab", code:"116017C", sem:1, req:[]},
+  {id:"mate_bas", name:"Matemáticas Básicas", code:"111023C", sem:1, req:[]},
+  {id:"ivu", name:"Inserción a la Vida Universitaria", code:"701001C", sem:1, req:[]},
+  {id:"intro_ing", name:"Introducción a la Ingeniería", code:"701003C", sem:1, req:[]},
+  {id:"biologia", name:"Biología + Lab", code:"102094C", sem:1, req:[]},
+  {id:"taller1", name:"Taller de Ingeniería I", code:"701002C", sem:1, req:[]},
+
+  // SEMESTRE II
+  {id:"deporte", name:"Deporte y Salud", code:"404002C", sem:2, req:[]},
+  {id:"calculo1", name:"Cálculo Monovariable", code:"111021C", sem:2, req:["mate_bas"]},
+  {id:"algebra", name:"Álgebra Lineal", code:"111038C", sem:2, req:["mate_bas"]},
+  {id:"fisica1", name:"Física I + Lab", code:"106012C", sem:2, req:["mate_bas"]},
+  {id:"info1", name:"Informática I", code:"750002C", sem:2, req:[]},
+  {id:"electiva1", name:"Electiva Complementaria I", code:"—", sem:2, req:[]},
+  {id:"taller2", name:"Taller Ing. Alimentos II", code:"745021C", sem:2, req:["taller1"]},
+
+  // SEMESTRE III
+  {id:"quim_al1", name:"Química de Alimentos I", code:"745017C", sem:3, req:["quimica"]},
+  {id:"calculo2", name:"Cálculo Multivariable", code:"111022C", sem:3, req:["calculo1"]},
+  {id:"electiva2", name:"Electiva Complementaria II", code:"—", sem:3, req:[]},
+  {id:"fisica2", name:"Física II + Lab", code:"106009C", sem:3, req:["fisica1","calculo1"]},
+  {id:"electiva3", name:"Electiva Complementaria III", code:"—", sem:3, req:[]},
+  {id:"taller3", name:"Taller Ing. Alimentos III", code:"745022C", sem:3, req:["taller2"]},
+
+  // SEMESTRE IV
+  {id:"quim_al2", name:"Química de Alimentos II", code:"745018C", sem:4, req:["quim_al1"]},
+  {id:"ed", name:"Ecuaciones Diferenciales", code:"111026C", sem:4, req:["calculo2","algebra"]},
+  {id:"solidos", name:"Operación con Sólidos", code:"745013C", sem:4, req:["fisica2"]},
+  {id:"prop_fis", name:"Propiedades Físicas", code:"745014C", sem:4, req:["fisica2"]},
+  {id:"seminario", name:"Seminario Ética y Legislación", code:"730026C", sem:4, req:[]},
+  {id:"micro", name:"Microbiología + Lab", code:"745011C", sem:4, req:["biologia"]},
+  {id:"taller4", name:"Taller Ing. Alimentos IV", code:"745023C", sem:4, req:["taller3"]},
+
+  // SEMESTRE V
+  {id:"analisis", name:"Análisis de Alimentos", code:"745004C", sem:5, req:["quim_al2"]},
+  {id:"estadistica", name:"Probabilidad y Estadística", code:"761001C", sem:5, req:["calculo2"]},
+  {id:"balance", name:"Balance de Masa y Energía", code:"745005C", sem:5, req:["ed","solidos"]},
+  {id:"control", name:"Control e Instrumentación", code:"710060C", sem:5, req:["ed","prop_fis"]},
+  {id:"taller5", name:"Taller Ing. Alimentos V", code:"745024C", sem:5, req:["taller4"]},
+];
+
+const saved = JSON.parse(localStorage.getItem("aprobadas")||"[]");
+
+function render(){
+  const malla = document.getElementById("malla");
+  malla.innerHTML = "";
+
+  for(let s=1;s<=10;s++){
+    const semDiv = document.createElement("div");
+    semDiv.className="semester";
+    semDiv.innerHTML=`<h2>Semestre ${s}</h2>`;
+
+    courses.filter(c=>c.sem===s).forEach(c=>{
+      const div=document.createElement("div");
+      div.className="course";
+      div.innerHTML=`${c.name}<small>${c.code}</small>`;
+
+      const faltan = c.req.filter(r=>!saved.includes(r));
+      if(faltan.length){
+        div.classList.add("locked");
+        const tip=document.createElement("div");
+        tip.className="tooltip";
+        tip.textContent="Falta aprobar: "+faltan.join(", ");
+        div.appendChild(tip);
+      }else{
+        div.onclick=()=>{
+          if(saved.includes(c.id)){
+            saved.splice(saved.indexOf(c.id),1);
+          }else{
+            saved.push(c.id);
+          }
+          localStorage.setItem("aprobadas",JSON.stringify(saved));
+          render();
+        };
+      }
+
+      if(saved.includes(c.id)) div.classList.add("approved");
+      semDiv.appendChild(div);
+    });
+
+    if(semDiv.children.length>1) malla.appendChild(semDiv);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
